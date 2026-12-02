@@ -97,8 +97,9 @@ export function main(args, out = console) {
   return 0;
 }
 
-// Stryker disable next-line all: this guard only runs when the file is started as a script, in a
-// child process Stryker can't see; the spawned-script tests in validate-quotes.test.mjs cover it.
+// This guard only runs when the file is started as a script, in a child process Stryker can't
+// see; the spawned-script tests in validate-quotes.test.mjs cover it.
+// Stryker disable next-line all: runs only in a child process (see above)
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   process.exit(main(process.argv.slice(2)));
 }
