@@ -17,6 +17,7 @@ The map lists only things that rarely change. It never copies a status, such as 
 | Repo: https://github.com/hornof/random-quote | The code, docs and content | Every stage |
 | Board: https://github.com/users/hornof/projects/11 | Progress: one issue per early stage (PRD input, PRD, TDD), then one card per piece of work | Every stage |
 | PRD input: https://github.com/hornof/random-quote/issues/1 | The original description of the project | Start |
+| Coordination: https://github.com/hornof/random-quote/issues/2 | The thread between the human and the orchestrator for anything not about one card. Stays open; never a card on the board. | Every stage |
 | Inbox: https://github.com/hornof/random-quote/issues?q=is:open+is:issue+no:project | Ideas not yet ranked: open issues that aren't on the board. Grooming ranks them into the board's Backlog column, whose order is the ranking, top is next. See apb's `docs/product-guide.md`. | Grooming, and choosing the next round |
 | `docs/MAP.md` | The map, in the repo. The map artifact is built from it. | Any time |
 
