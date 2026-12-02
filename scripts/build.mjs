@@ -1,12 +1,13 @@
 // Builds dist/index.html from src/index.html.
 // Usage: node scripts/build.mjs [--quotes <path>] [--out <dir>]
 // The page records the commit it was built from in <meta name="build">, so the live check can tell
-// when a deploy has gone live. Pieces 2 and 3 (docs/TDD.md) add the quote checks and inline the
-// quotes, CSS and script.
+// when a deploy has gone live. It checks the quotes file first (scripts/validate-quotes.mjs) and
+// stops on any problem. Piece 3 (docs/TDD.md) inlines the quotes, CSS and script.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { formatProblems, validateFile } from './validate-quotes.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -38,7 +39,12 @@ function buildSha() {
   }
 }
 
-export function build({ out }) {
+export function build({ quotes, out }) {
+  // A bad quotes file stops the build (R9). Piece 3 inlines the checked list into the page.
+  const problems = validateFile(quotes);
+  if (problems.length > 0) {
+    throw new Error(formatProblems(quotes, problems));
+  }
   const template = readFileSync(join(root, 'src', 'index.html'), 'utf8');
   const html = template.replace('__BUILD_SHA__', buildSha());
   mkdirSync(out, { recursive: true });
@@ -49,6 +55,11 @@ export function build({ out }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  const file = build(parseArgs(process.argv.slice(2)));
-  console.log(`wrote ${file}`);
+  try {
+    const file = build(parseArgs(process.argv.slice(2)));
+    console.log(`wrote ${file}`);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
 }
