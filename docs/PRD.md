@@ -4,12 +4,12 @@ Source: [PRD input](https://github.com/hornof/random-quote/issues/1), answered 2
 Supporting files: [mockups](mockups/README.md)
 
 ## 1. What & why
-A one-page website that shows one inspiring quote, with its author, picked at random from a short list kept in the repo. An "Another quote" button shows a different one. It exists for the owner's own use and to share by link. The owner is the real stakeholder; this is not a trial run for anyone else.
+A one-page website that shows one inspiring quote, with its author, picked at random from a short list kept in the repo. An "Another quote" button shows a different one. It exists for the owner's own use and to share by link.
 
 ## 2. Goals and how we'll know
 | Goal | Measure |
 |---|---|
-| A quote is there the moment the page opens | A quote and its author are visible on first load, with no click, in under 1 second on a fast 4G connection (Lighthouse mobile run) |
+| A quote is there the moment the page opens | Largest Contentful Paint under 1.5 seconds in Lighthouse's default mobile run (simulated slow 4G), with the quote and author showing and no click (requirement 4) |
 | Each press shows something new | 1,000 presses of "Another quote" in a test never show the same quote twice in a row |
 | Easy to read on a phone | At 375 px wide, the quote, author and button fit without sideways scrolling and the text is at least 18 px |
 | Easy to share | The link opens for anyone, with no sign-in, and shows a title and description when pasted into a chat app |
@@ -33,17 +33,17 @@ A one-page website that shows one inspiring quote, with its author, picked at ra
 Each requirement ends with the check that proves it.
 
 ### Visitors
-1. **Random quote on load:** each page load shows one quote from the list, chosen at random, with its author under it. *Check: with JavaScript on, a quote and author are visible without any click; over 200 test loads every quote in the list appears at least once.*
+1. **Random quote on load:** each page load shows one quote from the list, chosen at random, with its author under it. *Check: with JavaScript on, a quote and author are visible without any click; over 1,000 test loads every quote in the list appears at least once.*
 2. **Another quote:** a button labeled "Another quote" replaces the shown quote with a different one, chosen at random from the rest of the list. *Check: in 1,000 test presses the new quote is never the same as the one before it, and every quote appears.*
 3. **Readable on a phone:** the page works on a 375 px wide screen. *Check: at 375 × 667 px the quote, author and button are fully visible with no sideways scrolling; quote text is at least 18 px; the button is at least 44 × 44 px.*
-4. **Fast:** the page is small and needs no outside service to show a quote. *Check: the whole page, quotes included, is under 50 KB, and it makes no requests to other sites.*
+4. **Fast:** the page is small and needs no outside service to show a quote. *Check: every file the page loads, fonts included, totals under 50 KB as transferred; it makes no requests to other sites; Largest Contentful Paint is under 1.5 seconds in Lighthouse's default mobile run (simulated slow 4G).*
 5. **Keyboard and screen reader:** the button works from the keyboard, and a screen reader announces the new quote. *Check: Tab reaches the button, which shows a visible focus ring; Enter and Space both press it; the quote area is a polite live region; axe finds no violations.*
 6. **Link preview:** sharing the link shows the site's name and a one-line description. *Check: the page has Open Graph `og:title` and `og:description` tags, and a link pasted into a chat app shows them.*
 7. **Dark colors (nice-to-have; see open question 2):** when the device is set to dark mode, the page uses dark colors. *Check: with `prefers-color-scheme: dark`, the background is dark and all text keeps at least 4.5:1 contrast; the same holds in light mode.*
 
 ### The owner
-8. **One file holds the quotes:** the list is one plain data file in the repo, one entry per quote, each with the quote and its author. *Check: adding an entry to the file and merging makes it show up on the live site; no other file needs to change.*
-9. **The list is checked:** CI fails a PR whose quotes file has an entry missing its quote or author, or the same quote twice. *Check: a test PR with each of those mistakes fails CI.*
+8. **One file holds the quotes:** the list is one plain data file in the repo, one entry per quote, each with the quote and its author and, if open question 1 is accepted as recommended, its source. *Check: adding an entry to the file and merging makes it show up on the live site; no other file needs to change.*
+9. **The list is checked:** CI fails a PR whose quotes file has an entry missing its quote or author (or its source, if sources are kept), or the same quote twice. *Check: a test PR with each of those mistakes fails CI.*
 10. **About 20 quotes to start:** the first version ships with about 20 quotes. *Check: the file has 18 to 25 entries.*
 
 ## 6. Design and UX
