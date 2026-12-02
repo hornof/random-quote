@@ -22,6 +22,9 @@ The map lists only things that rarely change. It never copies a status, such as 
 | `docs/PRD.md` | What the product does and for whom, approved at gate 1. Mockup PNGs in `docs/mockups/` | From the PRD on |
 | `docs/TDD.md` | How it is built and tested: stack, test plan mapped to the PRD, and the work pieces. Approved at gate 2 | From the TDD on |
 | `docs/MAP.md` | The map, in the repo. The map artifact is built from it. | Any time |
+| CI: https://github.com/hornof/random-quote/actions/workflows/ci.yml | Unit tests on every push; browser tests (quick set, or the full set with the `full-tests` label); speed and mutation checks with the full set. `.github/workflows/ci.yml` | Every PR, and every push to main |
+| Deploys: https://github.com/hornof/random-quote/actions/workflows/deploy.yml | Publishes `main` to the `gh-pages` branch, and each PR to `gh-pages/pr-preview/pr-<N>/`. `.github/workflows/deploy.yml` | Every PR, and every push to main |
+| `gh-pages` branch: https://github.com/hornof/random-quote/tree/gh-pages | The built site that GitHub Pages serves. Written only by the deploy workflow | Every deploy |
 
 ## Claude artifacts
 Web pages Claude makes and hosts on claude.ai. Each one is private to its creator until shared. Kinds of artifacts and how a project can use them:
@@ -79,4 +82,5 @@ Services many kinds of project use: payments (Stripe), email sending, error trac
 
 | Piece | What it is | When it's used |
 |---|---|---|
+| GitHub Pages: https://hornof.github.io/random-quote/ | The live site, served from the `gh-pages` branch. Each open PR gets a preview at `https://hornof.github.io/random-quote/pr-preview/pr-<N>/`. Free | From the first deploy on |
 | Claude's GitHub account: https://github.com/hornof-claude | The account Claude Code acts as on GitHub, a collaborator on the repo and the board (setup step 5). Its token's expiry: never. | Every stage |
