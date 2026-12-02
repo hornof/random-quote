@@ -69,7 +69,7 @@ owner ──PR──> GitHub repo ──Actions: build──> gh-pages branch �
 | Size (R4) | Under 50 KB transferred, fonts included; no requests to other sites | Browser test counts every response |
 | Availability | Whatever GitHub Pages gives | Not tested |
 | Durability | The repo is the source of truth | Not tested; a clone is a full backup |
-| Consistency | A merged change is live within 10 minutes (PRD section 10) | The smoke test runs after each deploy and reports the time from merge to live |
+| Consistency | A merged change is usually live within 10 minutes (PRD section 10) | The smoke test logs the time from merge to live; it fails only after 30 minutes (Decision 18) |
 | Security | No secrets, no user data; only the owner can change content (GitHub permissions) | Nothing to test beyond text-only insertion (in the R1 tests) |
 | Cost | $0 | n/a |
 | Operability | Roll back by reverting the merge commit; the next deploy republishes | Tried once, in the setup check (tdd step 7) |
@@ -91,7 +91,7 @@ Tools, at exact versions in `package-lock.json`:
 
 | PRD check | Test | Level | Runs |
 |---|---|---|---|
-| R1 a quote and author show with no click | Load the page and check that the blockquote and caption are filled, and that their text matches an entry in `quotes.json` | Browser | Every PR |
+| R1 a quote and author show with no click | Load the page and check that the blockquote and caption are filled, and that their text matches an entry in `quotes.json`. Then 30 fresh loads must show at least 2 different quotes, so a page that ignores the picker fails (Decision 17) | Browser | Every PR |
 | R1 every quote appears over 1,000 loads | `pickIndex` with `Math.random`, 1,000 draws for n = 18…25: every index appears. Property: for any n ≥ 1 and any `random` in [0, 1), the result is a whole number in [0, n) | Unit, property | Every PR |
 | R1 text is inserted as text | A quote containing `<b>` shows the characters `<b>` and adds no element | Browser | Every PR |
 | R2 never the same twice in a row, every quote appears | Property: for any n ≥ 2, any current index and any `random`, `nextIndex` ≠ current. 1,000 presses in a row with `Math.random`, each starting from the index the last one returned: none repeats the one before, and every index appears. With n = 1 it returns 0 and never throws | Unit, property | Every PR |
@@ -105,7 +105,7 @@ Tools, at exact versions in `package-lock.json`:
 | R8 one file holds the quotes | The build reads only `quotes/quotes.json`. A test adds an entry to a temporary copy, builds, and finds it in the output | Unit | Every PR |
 | R9 CI rejects a bad list | `validate-quotes` fails on: a missing or blank text, author or source; a source that isn't a Wikiquote URL; an extra field; an empty list; and a near-duplicate (case, spacing and punctuation ignored). The build exits non-zero on each. Property: any valid list passes, and adding a copy of any entry with its case, spacing or punctuation changed fails | Unit, property | Every PR |
 | R10 18 to 25 quotes | Counted once by the reviewer on the quotes PR | Review | Once |
-| Live site works | `npm run smoke -- <url> <sha>` after every deploy to `main`: it reloads the live page until its `build` meta tag shows the merged commit (time limit: Decision 18), then checks that a quote shows, the button changes it, and no request goes to another site. It reports the time from the merge to live | Browser, against the live site | After each deploy |
+| Live site works | `npm run smoke -- <url> <sha>` after every deploy to `main`: it reloads the live page until its `build` meta tag shows the merged commit, for up to 30 minutes; it fails only if the new version never shows (Decision 18). Then it checks that a quote shows, the button changes it, and no request goes to another site. It reports the time from the merge to live | Browser, against the live site | After each deploy |
 | Tests catch bugs | Stryker on `src/pick.js` and `scripts/validate-quotes.mjs`; fails below an 85% mutation score | Mutation | Full set only (CI job `mutation`) |
 
 **Width-dependent tests:** only the R3 layout test, tagged `@width`. It runs at 375 × 667 and at 1280 × 800 in all three browsers. Every other browser test runs at 375 × 667 only. The Playwright projects are `chromium-375`, `firefox-375`, `webkit-375`, `chromium-1280`, `firefox-1280` and `webkit-1280`, and the 1280 projects run only `@width` tests.
@@ -151,3 +151,9 @@ Then Claude switches Pages to serve from the `gh-pages` branch. It's an admin se
 2. **LCP under 1.5 s may not hold under Lighthouse's simulated slow 4G.** It's an estimate from the PRD. Check: in the setup check, run `npm run perf` (added by the setup PR) once on the placeholder page. If even that fails, the owner decides on a new number before piece 3 starts.
 3. **Misattributed or unsourced quotes.** The validator only checks that a source URL has the right form, not that the page lists the quote. Check: on piece 2's PR, the reviewer opens each source page and confirms the quote and author are there; any that fail are swapped before the owner looks.
 4. **A third-party action changes under us.** `rossjrw/pr-preview-action` and the deploy action are pinned to a release, and devDependencies are pinned in `package-lock.json`. Check: CI uses `npm ci`, and the workflow names exact action versions.
+
+## Decisions
+| Question | Decision |
+|---|---|
+| How do the tests prove a random quote on load? | The picker's 1,000-draw unit test, plus 30 real page loads that must show at least 2 different quotes ([Decision 17](https://github.com/hornof/random-quote/pull/7#discussion_r4766228159); Test plan, R1) |
+| What if a merge takes over 10 minutes to go live? | The smoke test waits up to 30 minutes, logs the time, and fails only if the new version never shows ([Decision 18](https://github.com/hornof/random-quote/pull/7#discussion_r4766228164); Test plan, live site) |
