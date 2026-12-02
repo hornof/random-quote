@@ -1,0 +1,70 @@
+# Deploys to GitHub Pages, served from the gh-pages branch (docs/TDD.md, Stack).
+# - A push to main publishes dist/ to the root of gh-pages. clean-exclude keeps the PR previews.
+# - A PR publishes dist/ to gh-pages/pr-preview/pr-<N>/ and comments the preview address;
+#   closing the PR removes it.
+# Each target (main, or one PR's preview) has its own queue, so no waiting run is dropped. When two
+# targets push to gh-pages at once, the deploy action rebases and retries (force: false).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+concurrency:
+  group: gh-pages-${{ github.event_name == 'push' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+
+jobs:
+  main:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: JamesIves/github-pages-deploy-action@v4.9.0
+        with:
+          folder: dist
+          branch: gh-pages
+          clean-exclude: pr-preview/
+          force: false
+
+  preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        if: github.event.action != 'closed'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        if: github.event.action != 'closed'
+      - run: npm run build
+        if: github.event.action != 'closed'
+        env:
+          # The preview shows the PR's own head commit, not GitHub's test-merge commit.
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+      - uses: rossjrw/pr-preview-action@v1.8.2
+        with:
+          source-dir: dist
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          action: auto
+          wait-for-pages-deployment: false
+          comment: true
+          qr-code: false

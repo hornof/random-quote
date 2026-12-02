@@ -1,0 +1,51 @@
+// Builds dist/index.html from src/index.html.
+// Usage: node scripts/build.mjs [--quotes <path>] [--out <dir>]
+// The page records the commit it was built from in <meta name="build">, so the live check can tell
+// when a deploy has gone live. Pieces 2 and 3 (docs/TDD.md) add the quote checks and inline the
+// quotes, CSS and script.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+export function parseArgs(argv) {
+  const args = { quotes: join(root, 'quotes', 'quotes.json'), out: join(root, 'dist') };
+  for (let i = 0; i < argv.length; i += 1) {
+    const flag = argv[i];
+    if (flag === '--quotes' || flag === '--out') {
+      const value = argv[i + 1];
+      if (!value) throw new Error(`${flag} needs a path`);
+      args[flag.slice(2)] = resolve(value);
+      i += 1;
+    } else {
+      throw new Error(`Unknown option: ${flag}`);
+    }
+  }
+  return args;
+}
+
+function buildSha() {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return 'local';
+  }
+}
+
+export function build({ out }) {
+  const template = readFileSync(join(root, 'src', 'index.html'), 'utf8');
+  const html = template.replace('__BUILD_SHA__', buildSha());
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, 'index.html'), html);
+  // GitHub Pages runs Jekyll unless this file exists, and Jekyll drops files starting with '_'.
+  writeFileSync(join(out, '.nojekyll'), '');
+  return join(out, 'index.html');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  const file = build(parseArgs(process.argv.slice(2)));
+  console.log(`wrote ${file}`);
+}
