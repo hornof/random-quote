@@ -4,8 +4,10 @@
 #   closing the PR removes it.
 # - After a push to main, the smoke job waits for the new commit to go live and checks the live page
 #   (npm run smoke; docs/TDD.md, Test plan "Live site works", Decision 18).
-# Each target (main, or one PR's preview) has its own queue, so no waiting run is dropped. When two
-# targets push to gh-pages at once, the deploy action rebases and retries (force: false). The queues
+# Each target (main, or one PR's preview) has its own queue. GitHub keeps only the newest waiting run
+# in each queue, so a newer deploy replaces an older waiting one; the live site ends up the same,
+# since the newer one holds every change. When two targets push to gh-pages at once, the deploy
+# action rebases and retries (force: false). The queues
 # are set per job, not for the whole workflow, so a smoke test still waiting on one merge doesn't
 # hold up the next merge's deploy.
 name: Deploy
