@@ -47,6 +47,9 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Build the PR's own head commit, not GitHub's test-merge commit.
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-node@v5
         if: github.event.action != 'closed'
         with:
@@ -57,8 +60,8 @@ jobs:
       - run: npm run build
         if: github.event.action != 'closed'
         env:
-          # The preview shows the PR's own head commit, not GitHub's test-merge commit.
-          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+          # The runner won't let a step override GITHUB_SHA, so the build reads BUILD_SHA first.
+          BUILD_SHA: ${{ github.event.pull_request.head.sha }}
       - uses: rossjrw/pr-preview-action@v1.8.2
         with:
           source-dir: dist

@@ -27,6 +27,9 @@ export function parseArgs(argv) {
 }
 
 function buildSha() {
+  // BUILD_SHA wins: a PR preview sets it to the PR's head commit, since GITHUB_SHA there is GitHub's
+  // test-merge commit and a step can't override it.
+  if (process.env.BUILD_SHA) return process.env.BUILD_SHA;
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
   try {
     return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
