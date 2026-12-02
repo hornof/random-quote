@@ -30,7 +30,7 @@ What isn't: routine progress ("wrote tests, they pass"), anything the board or t
 ## 2026-12-02: Build
 - Four cards: #10 the quote picker and #11 the quotes, built in parallel; then #12 the page; then #13 the live smoke test.
 - Review caught real bugs: Emerson's quote sat under "Attributed" on Wikiquote, so it was swapped; previews showed GitHub's test-merge commit, not the PR's; a mutation run never tested anything, because Stryker's sandbox changed the page template.
-- Three PRs used `gh pr revert`, which on that day started no workflows; a close and reopen usually fixed it.
+- The two rollback PRs (#17, #18) were made with `gh pr revert` during the outage and started no workflows at first. #17's quick set ran once Actions caught up; #18's CI ran only after it merged.
 - GitHub's Webhooks and Actions outage, from 08:26 Pacific, blocked CI on the last PRs. The owner chose to merge the two rollback PRs on main's earlier full run of the exact same tree, and #13 on a full CI run done locally.
 
 ## 2026-12-02: Live

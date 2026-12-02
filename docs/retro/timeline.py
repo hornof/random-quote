@@ -26,20 +26,25 @@ events = [json.loads(line) for line in open(f"{repo}/.apb/events.jsonl")]
 for e in events:
     e["t"] = t(e["time"])
 events.sort(key=lambda e: e["t"])
-END = events[-1]["t"]
 
-# Phase boundaries (UTC), from GitHub merge times. Each phase ends at the merge that closes it.
+# Phase boundaries (UTC): each phase ends at the exact merge time of the PR that closes it, except
+# phase 5 (cards), which ends when the first builds started.
 PHASES = [
-    ("1 Setup (repo, board, account)", "2026-12-02T06:57:45Z", "2026-12-02T07:11:04Z"),
-    ("2 PRD (gate 1)", "2026-12-02T07:11:04Z", "2026-12-02T07:35:00Z"),
-    ("3 TDD (gate 2)", "2026-12-02T07:35:00Z", "2026-12-02T07:52:09Z"),
+    ("1 Setup (repo, board, account)", "2026-12-02T06:57:45Z", "2026-12-02T07:10:15Z"),
+    ("2 PRD (gate 1)", "2026-12-02T07:10:15Z", "2026-12-02T07:34:27Z"),
+    ("3 TDD (gate 2)", "2026-12-02T07:34:27Z", "2026-12-02T07:52:09Z"),
     ("4 CI + hosting + setup check", "2026-12-02T07:52:09Z", "2026-12-02T08:24:32Z"),
     ("5 Cards", "2026-12-02T08:24:32Z", "2026-12-02T08:28:30Z"),
     ("6 Build #10 + #11 (parallel)", "2026-12-02T08:28:30Z", "2026-12-02T08:59:00Z"),
-    ("7 Build #12 the page", "2026-12-02T08:59:00Z", "2026-12-02T16:42:15Z"),
-    ("8 Rollback trial", "2026-12-02T16:42:15Z", "2026-12-02T17:00:40Z"),
-    ("9 Build #13 smoke test", "2026-12-02T17:00:40Z", "2026-12-02T17:47:21Z"),
+    ("7 Build #12 the page", "2026-12-02T08:59:00Z", "2026-12-02T16:40:21Z"),
+    ("8 Rollback trial", "2026-12-02T16:40:21Z", "2026-12-02T16:58:56Z"),
+    ("9 Build #13 smoke test", "2026-12-02T16:58:56Z", "2026-12-02T17:47:21Z"),
 ]
+
+
+# Everything is cut off at the last phase's end, so later sessions don't change the numbers.
+END = t(PHASES[-1][2])
+events = [e for e in events if e["t"] <= END]
 
 
 def overlap(a0, a1, b0, b1):
