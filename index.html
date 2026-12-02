@@ -3,17 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="61a0e56282d7685955c6928d7cd2c1380b8e4063">
+<meta name="color-scheme" content="light dark">
+<meta name="build" content="e42387480c64d2a68d664276ac8c0577b8295986">
 <title>random-quote</title>
+<meta name="description" content="A random inspiring quote, every time you open it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="random-quote">
+<meta property="og:description" content="A random inspiring quote, every time you open it.">
+<link rel="icon" href="data:,">
 <style>
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #F4F5F8; color: #1B1F2A; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-@media (prefers-color-scheme: dark) { body { background: #12151C; color: #E8EAF0; } }
+:root {
+  --bg: #F4F5F8;
+  --text: #1B1F2A;
+  --muted: #4A5168;
+  --accent: #2E47A8;
+  --on-accent: #FFFFFF;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151C;
+    --text: #E8EAF0;
+    --muted: #A9B0C4;
+    --accent: #9DB0FF;
+    --on-accent: #12151C;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+main {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.75rem 2rem;
+}
+figure {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0;
+}
+blockquote {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+figure.long blockquote { font-size: 1.375rem; }
+figcaption {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+  text-align: left;
+}
+figcaption::before { content: "\2014\00a0"; }
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.25rem;
+  margin-top: 2rem;
+  text-align: center;
+}
+button {
+  min-height: 3.25rem;
+  padding: 0.75rem 2rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 1.125rem/1.2 var(--sans);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+a { color: var(--muted); font-size: 0.875rem; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (min-width: 600px) {
+  main { justify-content: center; align-items: center; padding: 3rem 2rem; }
+  figure { flex: none; }
+  blockquote, figcaption { text-align: center; }
+  blockquote { font-size: 2.5rem; line-height: 1.3; }
+  figure.long blockquote { font-size: 1.875rem; }
+  .actions { align-items: center; gap: 4rem; margin-top: 3rem; }
+}
 </style>
 </head>
 <body>
 <main>
-<h1>random-quote</h1>
-<p>Coming soon.</p>
+<h1 class="visually-hidden">random-quote</h1>
+<figure id="quote" aria-live="polite">
+<blockquote></blockquote>
+<figcaption></figcaption>
+</figure>
+<div class="actions">
+<!-- tabindex="0": Safari's default settings skip buttons on Tab (Option-Tab reaches them); an explicit tabindex puts it in the plain Tab order (R5). -->
+<button type="button" id="another" tabindex="0">Another quote</button>
+<a href="https://github.com/hornof/random-quote">Source on GitHub</a>
+</div>
 </main>
+<script type="application/json" id="quotes">[{"text":"Well done is better than well said.","author":"Benjamin Franklin","source":"https://en.wikiquote.org/wiki/Benjamin_Franklin"},{"text":"I'm not afraid of storms, for I'm learning how to sail my ship.","author":"Louisa May Alcott","source":"https://en.wikiquote.org/wiki/Louisa_May_Alcott"},{"text":"We are all in the gutter, but some of us are looking at the stars.","author":"Oscar Wilde","source":"https://en.wikiquote.org/wiki/Oscar_Wilde"},{"text":"To travel hopefully is a better thing than to arrive.","author":"Robert Louis Stevenson","source":"https://en.wikiquote.org/wiki/Robert_Louis_Stevenson"},{"text":"If there is no struggle, there is no progress.","author":"Frederick Douglass","source":"https://en.wikiquote.org/wiki/Frederick_Douglass"},{"text":"The strongest of all warriors are these two — Time and Patience.","author":"Leo Tolstoy","source":"https://en.wikiquote.org/wiki/Leo_Tolstoy"},{"text":"First say to yourself what you would be; and then do what you have to do.","author":"Epictetus","source":"https://en.wikiquote.org/wiki/Epictetus"},{"text":"I have learned that success is to be measured not so much by the position that one has reached in life as by the obstacles which he has overcome while trying to succeed.","author":"Booker T. Washington","source":"https://en.wikiquote.org/wiki/Booker_T._Washington"},{"text":"The mountains are calling and I must go.","author":"John Muir","source":"https://en.wikiquote.org/wiki/John_Muir"},{"text":"\"Hope\" is the thing with feathers – That perches in the soul –","author":"Emily Dickinson","source":"https://en.wikiquote.org/wiki/Emily_Dickinson"},{"text":"If one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.","author":"Henry David Thoreau","source":"https://en.wikiquote.org/wiki/Henry_David_Thoreau"},{"text":"I am no bird; and no net ensnares me: I am a free human being with an independent will, which I now exert to leave you.","author":"Charlotte Brontë","source":"https://en.wikiquote.org/wiki/Charlotte_Bront%C3%AB"},{"text":"If we had no winter, the spring would not be so pleasant: if we did not sometimes taste of adversity, prosperity would not be so welcome.","author":"Anne Bradstreet","source":"https://en.wikiquote.org/wiki/Anne_Bradstreet"},{"text":"Always bear in mind that your own resolution to succeed, is more important than any other one thing.","author":"Abraham Lincoln","source":"https://en.wikiquote.org/wiki/Abraham_Lincoln"},{"text":"While we are postponing, life speeds by.","author":"Seneca","source":"https://en.wikiquote.org/wiki/Seneca_the_Younger"},{"text":"Waste no more time arguing what a good man should be. Be one.","author":"Marcus Aurelius","source":"https://en.wikiquote.org/wiki/Marcus_Aurelius"},{"text":"A journey of a thousand li starts with a single step.","author":"Laozi","source":"https://en.wikiquote.org/wiki/Laozi"},{"text":"I attribute my success to this — I never gave or took an excuse.","author":"Florence Nightingale","source":"https://en.wikiquote.org/wiki/Florence_Nightingale"},{"text":"Write it on your heart that every day is the best day in the year.","author":"Ralph Waldo Emerson","source":"https://en.wikiquote.org/wiki/Ralph_Waldo_Emerson"},{"text":"Change your opinions, keep to your principles; change your leaves, keep intact your roots.","author":"Victor Hugo","source":"https://en.wikiquote.org/wiki/Victor_Hugo"}]</script>
+<script>
+(() => {
+// Quote picker (TDD "Data model"). `random` returns a number in [0, 1),
+// like Math.random, and is passed in so tests can control it.
+
+/** A whole number from 0 to n - 1, each equally likely. */
+function pickIndex(n, random = Math.random) {
+  return Math.floor(random() * n);
+}
+
+/**
+ * A whole number from 0 to n - 1 other than `current`, each equally likely,
+ * when n >= 2; 0 when n is 1. Picks among the n - 1 others, then skips over
+ * `current`.
+ */
+function nextIndex(current, n, random = Math.random) {
+  if (n < 2) return 0;
+  const k = pickIndex(n - 1, random);
+  return k < current ? k : k + 1;
+}
+
+// Wires the quote list to the page (docs/TDD.md, piece 3). The build inlines this file after
+// src/pick.js, as one plain script at the end of <body>, so the first quote is on the page before
+// the first paint. Quote text goes in with textContent, never as HTML.
+const quotes = JSON.parse(document.getElementById('quotes').textContent);
+const figure = document.getElementById('quote');
+const textEl = figure.querySelector('blockquote');
+const authorEl = figure.querySelector('figcaption');
+const button = document.getElementById('another');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// The index on screen. It starts from pickIndex and is always the one shown, so nextIndex gets a
+// valid `current` (PR #15 review, Note 3).
+let current = pickIndex(quotes.length);
+
+function show(index) {
+  current = index;
+  const quote = quotes[index];
+  textEl.textContent = quote.text;
+  authorEl.textContent = quote.author;
+  // Long quotes get a smaller size, so a 200-character quote still fits a 375 × 667 screen.
+  figure.classList.toggle('long', [...quote.text].length > 120);
+}
+
+show(current);
+
+button.addEventListener('click', () => {
+  show(nextIndex(current, quotes.length));
+  if (!reduceMotion.matches && figure.animate) {
+    figure.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+  }
+});
+})();
+</script>
 </body>
 </html>
