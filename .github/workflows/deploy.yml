@@ -51,7 +51,9 @@ jobs:
     needs: [main]
     if: github.event_name == 'push'
     concurrency:
-      group: smoke-main
+      # Differs on PR events for the same reason as main's: this queue cancels, so a skipped job
+      # joining it could cancel a running smoke test.
+      group: smoke-${{ github.event_name == 'push' && 'main' || 'main-skipped' }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 40
