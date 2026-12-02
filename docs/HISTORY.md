@@ -27,3 +27,14 @@ What isn't: routine progress ("wrote tests, they pass"), anything the board or t
 - Testing only the picker function would miss a page that always opens on the same quote, so 30 real page loads must show at least 2 quotes.
 - GitHub Pages' publish time isn't ours to control: the live check waits up to 30 minutes and only logs the time, instead of failing at 10.
 
+## 2026-12-02: Build
+- Four cards: #10 the quote picker and #11 the quotes, built in parallel; then #12 the page; then #13 the live smoke test.
+- Review caught real bugs: Emerson's quote sat under "Attributed" on Wikiquote, so it was swapped; previews showed GitHub's test-merge commit, not the PR's; a mutation run never tested anything, because Stryker's sandbox changed the page template.
+- The two rollback PRs (#17, #18) were made with `gh pr revert` during the outage and started no workflows at first. #17's quick set ran once Actions caught up; #18's CI ran only after it merged.
+- GitHub's Webhooks and Actions outage, from 08:26 Pacific, blocked CI on the last PRs. The owner chose to merge the two rollback PRs on main's earlier full run of the exact same tree, and #13 on a full CI run done locally.
+
+## 2026-12-02: Live
+- Live at https://hornof.github.io/random-quote/: 20 sourced quotes, the "Another quote" button, dark mode, and LCP about 0.6–0.9 s.
+- The rollback trial worked: reverting the page took the live site back to "Coming soon" within about a minute, and reverting the revert brought it back.
+- The run took 244 minutes, counting the owner's overnight sleep as 5. About a third was the owner's turn. See [retro/timing.md](retro/timing.md).
+
