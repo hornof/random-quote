@@ -17,6 +17,7 @@ The map lists only things that rarely change. It never copies a status, such as 
 | Repo: https://github.com/hornof/random-quote | The code, docs and content | Every stage |
 | Board: https://github.com/users/hornof/projects/11 | Progress: one issue per early stage (PRD input, PRD, TDD), then one card per piece of work | Every stage |
 | PRD input: https://github.com/hornof/random-quote/issues/1 | The original description of the project | Start |
+| Coordination: https://github.com/hornof/random-quote/issues/2 | The thread between the human and the orchestrator for anything not about one card. Stays open; never a card on the board. | Every stage |
 | Inbox: https://github.com/hornof/random-quote/issues?q=is:open+is:issue+no:project | Ideas not yet ranked: open issues that aren't on the board. Grooming ranks them into the board's Backlog column, whose order is the ranking, top is next. See apb's `docs/product-guide.md`. | Grooming, and choosing the next round |
 | `docs/MAP.md` | The map, in the repo. The map artifact is built from it. | Any time |
 
@@ -53,6 +54,7 @@ Claude can read and write a folder only after the developer gives it access. Kin
 | Piece | What it is | When it's used |
 |---|---|---|
 | `~/src/claude/random-quote` | Local copy of the repo | Every stage |
+| `.claude/settings.local.json` in the local copy (git-ignored) | The token of Claude's GitHub account, and the git author that makes commits show the account | Every stage |
 
 ## Outside services
 Services outside GitHub and Claude that the project depends on. Which ones depends on what kind of software it is:
@@ -74,3 +76,4 @@ Services many kinds of project use: payments (Stripe), email sending, error trac
 
 | Piece | What it is | When it's used |
 |---|---|---|
+| Claude's GitHub account: https://github.com/hornof-claude | The account Claude Code acts as on GitHub, a collaborator on the repo and the board (setup step 5). Its token's expiry: never. | Every stage |
