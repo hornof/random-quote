@@ -55,6 +55,8 @@ jobs:
       # joining it could cancel a running smoke test.
       group: smoke-${{ github.event_name == 'push' && 'main' || 'main-skipped' }}
       cancel-in-progress: true
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
