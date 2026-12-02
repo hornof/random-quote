@@ -17,9 +17,9 @@ Built from the [approved PRD](PRD.md) (revision 2). Requirement numbers below (R
 
 ### Stack: rung 1, static files on static hosting
 - **Hosting:** GitHub Pages, deployed from the `gh-pages` branch, at https://hornof.github.io/random-quote/ (PRD section 8).
-- **Build:** a Node script (`scripts/build.mjs`, Node 22, no runtime libraries) checks the quotes file and writes `dist/index.html`. It inlines the CSS, the JavaScript and the quotes into one file. No framework: one screen with one button doesn't need one, and every kilobyte counts against R4.
+- **Build:** a Node script (`scripts/build.mjs`, Node 22, no runtime libraries) checks the quotes file and writes `dist/index.html`. It inlines the CSS, the JavaScript and the quotes into one file, and writes the commit it was built from into `<meta name="build" content="<sha>">`. It takes `--quotes <path>` (default `quotes/quotes.json`), so tests can build the page from a test list. No framework: one screen with one button doesn't need one, and every kilobyte counts against R4.
 - **CI:** GitHub Actions, from apb's CI template (tdd step 5).
-- **Deploys:** a push to `main` builds and publishes `dist/` to the root of `gh-pages`. A PR builds and publishes to `gh-pages` under `pr-preview/pr-<N>/`, giving a preview address `https://hornof.github.io/random-quote/pr-preview/pr-<N>/`, and removes it when the PR closes (the `rossjrw/pr-preview-action` action, pinned to a release). GitHub Pages has no previews of its own; previews let the reviewer and the owner try each PR before it merges.
+- **Deploys:** a push to `main` builds and publishes `dist/` to the root of `gh-pages`. A PR builds and publishes to `gh-pages` under `pr-preview/pr-<N>/`, giving a preview address `https://hornof.github.io/random-quote/pr-preview/pr-<N>/`, and removes it when the PR closes (the `rossjrw/pr-preview-action` action, pinned to a release). The main deploy uses `JamesIves/github-pages-deploy-action`, pinned to a release, with `clean-exclude: pr-preview/`, so publishing `main` never deletes the previews; this is the pairing the preview action documents. GitHub Pages has no previews of its own; previews let the reviewer and the owner try each PR before it merges.
 - Why not rung 2: nothing needs server logic. There's no form, no stored user data and no API.
 
 ### Architecture
@@ -37,7 +37,7 @@ owner ──PR──> GitHub repo ──Actions: build──> gh-pages branch �
 
 | Field | Type | Rule |
 |---|---|---|
-| `text` | string | Required, not blank, at most 300 characters |
+| `text` | string | Required, not blank, at most 200 characters (longer quotes would push the button below a 375 × 667 screen, R3) |
 | `author` | string | Required, not blank |
 | `source` | string | Required: a URL starting `https://en.wikiquote.org/wiki/`, the author's page where the quote is listed with its source |
 
@@ -94,19 +94,19 @@ Tools, at exact versions in `package-lock.json`:
 | R1 a quote and author show with no click | Load the page and check that the blockquote and caption are filled, and that their text matches an entry in `quotes.json` | Browser | Every PR |
 | R1 every quote appears over 1,000 loads | `pickIndex` with `Math.random`, 1,000 draws for n = 18…25: every index appears. Property: for any n ≥ 1 and any `random` in [0, 1), the result is a whole number in [0, n) | Unit, property | Every PR |
 | R1 text is inserted as text | A quote containing `<b>` shows the characters `<b>` and adds no element | Browser | Every PR |
-| R2 never the same twice in a row, every quote appears | Property: for any n ≥ 2, any current index and any `random`, `nextIndex` ≠ current. 1,000 presses in a row with `Math.random` never repeat, and every index appears. Then the same 1,000-press run in the other direction (feeding each result back in), and an n = 1 case (returns 0, never throws) | Unit, property | Every PR |
+| R2 never the same twice in a row, every quote appears | Property: for any n ≥ 2, any current index and any `random`, `nextIndex` ≠ current. 1,000 presses in a row with `Math.random`, each starting from the index the last one returned: none repeats the one before, and every index appears. With n = 1 it returns 0 and never throws | Unit, property | Every PR |
 | R2 the button changes the quote in the browser | 50 clicks: each shows a quote different from the one before it | Browser | Every PR |
-| R3 readable at 375 × 667 | Width-dependent. For every quote in the list (click until each has shown): no sideways scroll (`scrollWidth ≤ clientWidth`), quote, author and button fully inside the viewport, quote text ≥ 18 px, button ≥ 44 × 44 px. Quote left-aligned below 600 px and centered at 600 px and above | Browser | Every width |
+| R3 readable at 375 × 667 | Width-dependent. For every quote in the list (click until each has shown): no sideways scroll (`scrollWidth ≤ clientWidth`), quote, author and button fully inside the viewport, quote text ≥ 18 px, button ≥ 44 × 44 px. Quote left-aligned below 600 px and centered at 600 px and above. The same layout checks on a page built from a test list whose quote is exactly 200 characters, at both widths | Browser | Every width |
 | R4 under 50 KB, no other sites | Sum the transferred bytes of every response on load: under 50 KB. Every request goes to the page's own origin | Browser | Every PR |
-| R4, goal 1 LCP under 1.5 s | `npm run perf`: Lighthouse default mobile run against `dist/`, served locally; fails if LCP ≥ 1.5 s | Lighthouse | Full set only |
+| R4, goal 1 LCP under 1.5 s | `npm run perf`: Lighthouse default mobile run against `dist/`, served locally; fails if LCP ≥ 1.5 s | Lighthouse | Full set only (CI job `perf`) |
 | R5 keyboard and screen reader | Tab reaches the button, and its focus outline is at least 2 px. Enter and Space each change the quote. The quote area has `aria-live="polite"`. axe finds no violations, in light and in dark | Browser | Every PR |
-| R6 link preview | `dist/index.html` has `og:title` and `og:description` with the PRD's wording. Pasting the live link into a chat app is checked by hand once, after the first deploy | Unit; by hand | Every PR; once |
+| R6 link preview | `dist/index.html` has `og:title` = "random-quote" and `og:description` = "A random inspiring quote, every time you open it." Pasting the live link into a chat app is checked by hand once, after the first deploy | Unit; by hand | Every PR; once |
 | R7 dark colors | With `prefers-color-scheme: dark`, the page background's luminance is below 0.1 and every text and background pair is ≥ 4.5:1. The same contrast check in light mode | Browser | Every PR |
 | R8 one file holds the quotes | The build reads only `quotes/quotes.json`. A test adds an entry to a temporary copy, builds, and finds it in the output | Unit | Every PR |
-| R9 CI rejects a bad list | `validate-quotes` fails on: a missing or blank text, author or source; a source that isn't a Wikiquote URL; an extra field; an empty list; and a near-duplicate (case, spacing and punctuation ignored). The build exits non-zero on each. Property: any valid list passes, and adding a copy of any entry with its case or spacing changed fails | Unit, property | Every PR |
+| R9 CI rejects a bad list | `validate-quotes` fails on: a missing or blank text, author or source; a source that isn't a Wikiquote URL; an extra field; an empty list; and a near-duplicate (case, spacing and punctuation ignored). The build exits non-zero on each. Property: any valid list passes, and adding a copy of any entry with its case, spacing or punctuation changed fails | Unit, property | Every PR |
 | R10 18 to 25 quotes | Counted once by the reviewer on the quotes PR | Review | Once |
-| Live site works | `npm run smoke -- <url>` after every deploy to `main`: the page loads, a quote shows, the button changes it, no other-origin requests. It reports the time from the merge to live | Browser, against the live site | After each deploy |
-| Tests catch bugs | Stryker on `src/pick.js` and `scripts/validate-quotes.mjs`; fails below an 85% mutation score | Mutation | Full set only |
+| Live site works | `npm run smoke -- <url> <sha>` after every deploy to `main`: it reloads the live page until its `build` meta tag shows the merged commit (time limit: Decision 18), then checks that a quote shows, the button changes it, and no request goes to another site. It reports the time from the merge to live | Browser, against the live site | After each deploy |
+| Tests catch bugs | Stryker on `src/pick.js` and `scripts/validate-quotes.mjs`; fails below an 85% mutation score | Mutation | Full set only (CI job `mutation`) |
 
 **Width-dependent tests:** only the R3 layout test, tagged `@width`. It runs at 375 × 667 and at 1280 × 800 in all three browsers. Every other browser test runs at 375 × 667 only. The Playwright projects are `chromium-375`, `firefox-375`, `webkit-375`, `chromium-1280`, `firefox-1280` and `webkit-1280`, and the 1280 projects run only `@width` tests.
 
@@ -119,28 +119,35 @@ Tools, at exact versions in `package-lock.json`:
 
 ## Work pieces
 
-**Setup (tdd step 5, not a card):** one PR. It adds the CI workflow, from apb's template with the project names above; the deploy workflow (main → `gh-pages` root, PRs → previews); `package.json` with the tools above; `.nvmrc` (22); a minimal build that publishes a placeholder page; and one passing unit test and one passing browser test, so CI has something to run. Then the human switches Pages to the `gh-pages` branch (an admin setting; I run it as the human), and the one-line README change from tdd step 6 goes through every step as the setup check (tdd step 7).
+**Setup (tdd step 5, not a card):** one PR. It adds:
+- the CI workflow, from apb's template with the Playwright project names above, plus two jobs that run only when `browsers-full` runs (the `full-tests` label, or a push to `main`): `perf` (`npm run perf`) and `mutation` (`npm run mutate`);
+- the deploy workflow: `main` to the `gh-pages` root, and PRs to previews;
+- `package.json` with the tools above and every npm script the pieces use (`build`, `test`, `test:browser`, `perf`, `mutate`, `smoke`), plus the Stryker config covering `src/pick.js` and `scripts/validate-quotes.mjs`, so pieces 1 and 2 don't both edit them;
+- `.nvmrc` (22);
+- a minimal build that publishes a placeholder page, with one passing unit test and one passing browser test, so CI has something to run.
+
+Then Claude switches Pages to serve from the `gh-pages` branch. It's an admin setting, so Claude runs the command as the human (`env -u GH_TOKEN`). The setup check (tdd step 7) takes the one-line README change from tdd step 6 through every step: PR, preview, CI, review, merge, live. Then it runs `npm run perf` once against the placeholder page, reverts that merge, and checks that the live page goes back.
 
 1. **Quote picker.** `src/pick.js` with `pickIndex` and `nextIndex`, and their unit, property and mutation tests (R1 and R2, unit rows).
    - Needs: setup merged.
    - Can run alongside piece 2, since they touch different files.
    - What you look at: the PR's CI result, plus `npm test` if you like. There's nothing visible yet.
-2. **Quotes and their checks.** `quotes/quotes.json` with about 20 quotes from authors who died before 1930, each with its Wikiquote source; `scripts/validate-quotes.mjs`; and its tests (R8, R9, R10).
+2. **Quotes and their checks.** `quotes/quotes.json` with about 20 quotes from authors who died before 1930, each with its Wikiquote source; `scripts/validate-quotes.mjs`, which the build runs; and its tests (R9, R10).
    - Needs: setup merged.
    - Can run alongside piece 1.
    - **Early look:** the quotes are a matter of taste.
    - What you look at: the list in the PR's `quotes.json` diff. Swap any quote you don't like; the reviewer has checked that each source page lists it.
-3. **The page.** HTML, CSS and the inline script that wires the picker and the quotes together; the build inlining everything; light and dark; layout; motion; Open Graph tags; and the browser tests for R1–R7.
+3. **The page.** HTML, CSS and the inline script that wires the picker and the quotes together; the build inlining everything; light and dark; layout; motion; Open Graph tags; the browser tests for R1–R7; and the R8 build test.
    - Needs: pieces 1 and 2 merged.
    - **Early look:** the look and feel.
    - What you look at: the PR's preview address on your phone and on a computer. Press "Another quote" a few times, and switch your phone to dark mode once.
-4. **Speed check and live smoke test.** `npm run perf` (Lighthouse, LCP under 1.5 s), the 50 KB transfer test if piece 3 didn't already add it, and `npm run smoke`, run by CI after each deploy to main.
+4. **Speed check and live smoke test.** The Lighthouse check behind `npm run perf` (LCP under 1.5 s), and `npm run smoke`, run by CI after each deploy to `main`.
    - Needs: piece 3 merged.
    - What you look at: the Lighthouse number in the PR's CI log, and after the merge, the smoke result on `main`'s run.
 
 ## Risks
 
-1. **PR previews and the deploy workflow are the most moving parts in a tiny project.** The preview action and the main deploy both write to `gh-pages`, and a wrong setting could wipe the previews or the live page. Check: the setup PR gets a preview address, and the setup check (tdd step 7) confirms the live page updates and the preview is removed when the PR closes.
-2. **LCP under 1.5 s may not hold under Lighthouse's simulated slow 4G.** It's an estimate from the PRD. Check: in the setup check, run `npm run perf` once on the placeholder page. If even that fails, the owner decides on a new number before piece 3 starts.
+1. **PR previews and the deploy workflow are the most moving parts in a tiny project.** The preview action and the main deploy (`JamesIves/github-pages-deploy-action`) both write to `gh-pages`; without `clean-exclude: pr-preview/`, publishing `main` would wipe the previews. Check: the setup PR gets a preview address, and the setup check (tdd step 7) confirms the live page updates and the preview is removed when the PR closes.
+2. **LCP under 1.5 s may not hold under Lighthouse's simulated slow 4G.** It's an estimate from the PRD. Check: in the setup check, run `npm run perf` (added by the setup PR) once on the placeholder page. If even that fails, the owner decides on a new number before piece 3 starts.
 3. **Misattributed or unsourced quotes.** The validator only checks that a source URL has the right form, not that the page lists the quote. Check: on piece 2's PR, the reviewer opens each source page and confirms the quote and author are there; any that fail are swapped before the owner looks.
 4. **A third-party action changes under us.** `rossjrw/pr-preview-action` and the deploy action are pinned to a release, and devDependencies are pinned in `package-lock.json`. Check: CI uses `npm ci`, and the workflow names exact action versions.
