@@ -20,6 +20,17 @@ describe('build', () => {
     expect(existsSync(join(out, '.nojekyll'))).toBe(true);
   });
 
+  it('stamps BUILD_SHA over GITHUB_SHA, so PR previews show the PR head commit', () => {
+    const out = mkdtempSync(join(tmpdir(), 'rq-build-'));
+    const run = spawnSync('node', ['scripts/build.mjs', '--out', out], {
+      env: { ...process.env, GITHUB_SHA: 'testmerge', BUILD_SHA: 'prhead' },
+      timeout: 20000,
+      encoding: 'utf8',
+    });
+    expect(run.status, run.stderr).toBe(0);
+    expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('<meta name="build" content="prhead">');
+  });
+
   it('takes --quotes and --out paths, and rejects anything else', () => {
     const args = parseArgs(['--quotes', 'test/q.json', '--out', 'x']);
     expect(args.quotes.endsWith('test/q.json')).toBe(true);

@@ -72,7 +72,7 @@ owner ──PR──> GitHub repo ──Actions: build──> gh-pages branch �
 | Consistency | A merged change is usually live within 10 minutes (PRD section 10) | The smoke test logs the time from merge to live; it fails only after 30 minutes (Decision 18) |
 | Security | No secrets, no user data; only the owner can change content (GitHub permissions) | Nothing to test beyond text-only insertion (in the R1 tests) |
 | Cost | $0 | n/a |
-| Operability | Roll back by reverting the merge commit; the next deploy republishes | Tried once, in the setup check (tdd step 7) |
+| Operability | Roll back by reverting the merge commit; the next deploy republishes | Tried once, right after piece 3 merges (the rollback trial) |
 
 ### Security and secrets
 - No logins, no roles, no personal data.
@@ -126,7 +126,7 @@ Tools, at exact versions in `package-lock.json`:
 - `.nvmrc` (22);
 - a minimal build that publishes a placeholder page, with one passing unit test and one passing browser test, so CI has something to run.
 
-Then Claude switches Pages to serve from the `gh-pages` branch. It's an admin setting, so Claude runs the command as the human (`env -u GH_TOKEN`). The setup check (tdd step 7) takes the one-line README change from tdd step 6 through every step: PR, preview, CI, review, merge, live. Then it runs `npm run perf` once against the placeholder page, reverts that merge, and checks that the live page goes back.
+Then Claude switches Pages to serve from the `gh-pages` branch. It's an admin setting, so Claude runs the command as the human (`env -u GH_TOKEN`). The setup check (tdd step 7) takes the one-line README change from tdd step 6 through every step: PR, preview, CI, review, merge, and a live page whose `build` tag shows the merge commit. `npm run perf` runs once against the placeholder page. The rollback trial waits for piece 3, because a README change doesn't show on the page (Decision 19).
 
 1. **Quote picker.** `src/pick.js` with `pickIndex` and `nextIndex`, and their unit, property and mutation tests (R1 and R2, unit rows).
    - Needs: setup merged.
@@ -141,6 +141,7 @@ Then Claude switches Pages to serve from the `gh-pages` branch. It's an admin se
    - Needs: pieces 1 and 2 merged.
    - **Early look:** the look and feel.
    - What you look at: the PR's preview address on your phone and on a computer. Press "Another quote" a few times, and switch your phone to dark mode once.
+   - **Rollback trial**, right after the merge: Claude opens a PR reverting piece 3. After you merge it, Claude checks that the live page is back to the placeholder. Then Claude opens a PR reverting the revert, you merge it, and Claude checks that the page is back.
 4. **Speed check and live smoke test.** The Lighthouse check behind `npm run perf` (LCP under 1.5 s), and `npm run smoke`, run by CI after each deploy to `main`.
    - Needs: piece 3 merged.
    - What you look at: the Lighthouse number in the PR's CI log, and after the merge, the smoke result on `main`'s run.
@@ -157,3 +158,4 @@ Then Claude switches Pages to serve from the `gh-pages` branch. It's an admin se
 |---|---|
 | How do the tests prove a random quote on load? | The picker's 1,000-draw unit test, plus 30 real page loads that must show at least 2 different quotes ([Decision 17](https://github.com/hornof/random-quote/pull/7#discussion_r4766228159); Test plan, R1) |
 | What if a merge takes over 10 minutes to go live? | The smoke test waits up to 30 minutes, logs the time, and fails only if the new version never shows ([Decision 18](https://github.com/hornof/random-quote/pull/7#discussion_r4766228164); Test plan, live site) |
+| Where does the rollback trial run? | Right after piece 3 merges, not in the setup check, because the README change there doesn't show on the page (Decision 19, owner in chat, 2026-12-02; [PR #9](https://github.com/hornof/random-quote/pull/9#issuecomment-7339259358)) |

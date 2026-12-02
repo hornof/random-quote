@@ -6,7 +6,7 @@ Built with the apb process: https://github.com/hornof/apb
 
 ## Using it
 
-Added once there's something to use.
+Open https://hornof.github.io/random-quote/ on a phone or computer.
 
 ## Files
 
