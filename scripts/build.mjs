@@ -75,7 +75,7 @@ export function build({ quotes, out }) {
   const html = template
     .replace('__BUILD_SHA__', () => buildSha())
     .replace('__QUOTES__', () => quotesJson(list))
-    .replace('<script>__SCRIPT__</script>', () => `<script>\n${pageScript()}\n</script>`);
+    .replace('__SCRIPT__', () => `\n${pageScript()}\n`);
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'index.html'), html);
   // GitHub Pages runs Jekyll unless this file exists, and Jekyll drops files starting with '_'.
