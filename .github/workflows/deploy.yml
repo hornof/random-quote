@@ -58,7 +58,8 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Past the script's own watchdog (the 30-minute wait plus 5), so its FAIL line still prints.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
