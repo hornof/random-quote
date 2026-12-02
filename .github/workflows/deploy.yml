@@ -20,7 +20,9 @@ jobs:
   main:
     if: github.event_name == 'push'
     concurrency:
-      group: gh-pages-main
+      # On a PR event this job is skipped. Its group differs then, in case a skipped job still
+      # joins its queue and would replace a main deploy waiting there.
+      group: gh-pages-${{ github.event_name == 'push' && 'main' || 'main-skipped' }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
