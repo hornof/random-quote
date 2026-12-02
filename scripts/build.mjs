@@ -2,12 +2,13 @@
 // Usage: node scripts/build.mjs [--quotes <path>] [--out <dir>]
 // The page records the commit it was built from in <meta name="build">, so the live check can tell
 // when a deploy has gone live. It checks the quotes file first (scripts/validate-quotes.mjs) and
-// stops on any problem. Piece 3 (docs/TDD.md) inlines the quotes, CSS and script.
+// stops on any problem. Everything goes into one file: the CSS is in src/index.html, and the build
+// inlines the quotes (the only data the page uses, R8) and the script (src/pick.js + src/main.js).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { formatProblems, validateFile } from './validate-quotes.mjs';
+import { checkFile, formatProblems } from './validate-quotes.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -39,14 +40,42 @@ function buildSha() {
   }
 }
 
+// The quote list as JSON that is safe inside <script type="application/json">: every "<" is
+// written as \u003c, so a quote holding "</script>" or "<!--" can't end the block early.
+export function quotesJson(list) {
+  return JSON.stringify(list).replace(/</g, '\\u003c');
+}
+
+const QUOTES_BLOCK = /<script type="application\/json" id="quotes">([\s\S]*?)<\/script>/;
+
+// Reads the quote list back out of a built page (for tests).
+export function quotesFromHtml(html) {
+  const match = html.match(QUOTES_BLOCK);
+  if (!match) throw new Error('no quotes block in the page');
+  return JSON.parse(match[1]);
+}
+
+// src/pick.js is an ES module, so the tests can import it. The page runs it as a plain script:
+// drop the `export` keywords and wrap it with src/main.js in one function, so nothing leaks into
+// the page's global scope.
+export function pageScript() {
+  const pick = readFileSync(join(root, 'src', 'pick.js'), 'utf8').replace(/^export\s+/gm, '');
+  const main = readFileSync(join(root, 'src', 'main.js'), 'utf8');
+  return `(() => {\n${pick}\n${main}})();`;
+}
+
 export function build({ quotes, out }) {
-  // A bad quotes file stops the build (R9). Piece 3 inlines the checked list into the page.
-  const problems = validateFile(quotes);
-  if (problems.length > 0) {
-    throw new Error(formatProblems(quotes, problems));
+  // A bad quotes file stops the build (R9); only the checked list goes into the page (R8).
+  const { errors, list } = checkFile(quotes);
+  if (errors.length > 0) {
+    throw new Error(formatProblems(quotes, errors));
   }
   const template = readFileSync(join(root, 'src', 'index.html'), 'utf8');
-  const html = template.replace('__BUILD_SHA__', buildSha());
+  // Function replacements, so a "$" in a quote is taken literally.
+  const html = template
+    .replace('__BUILD_SHA__', () => buildSha())
+    .replace('__QUOTES__', () => quotesJson(list))
+    .replace('__SCRIPT__', () => `\n${pageScript()}\n`);
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'index.html'), html);
   // GitHub Pages runs Jekyll unless this file exists, and Jekyll drops files starting with '_'.
