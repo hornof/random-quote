@@ -38,6 +38,7 @@ Web pages Claude makes and hosts on claude.ai. Each one is private to its creato
 |---|---|---|
 | Map artifact: https://claude.ai/artifact/74qwNyTbrVfPzzXt9dRaiq (plain page) | The map, in Claude. Built from `docs/MAP.md`; never edited by hand. | Any time |
 | Progress page: https://claude.ai/artifact/XW9gkZFqNauE4p7R4dV8QZ (plain page) | What's done, running and left: built by apb's `scripts/progress-page.py` from the events file and GitHub; never edited by hand | While work runs |
+| Mockups: https://claude.ai/artifact/Ge85SEjtWnAw8bJik3FrUj (design) | Clickable mockups of the page: phone light and dark, and desktop. Screenshots go in `docs/mockups/` at gate 1. | PRD review, and as the look to build to |
 
 ## On the developer's computer
 Claude can read and write a folder only after the developer gives it access. Kinds of things on the developer's computer a project can use:
