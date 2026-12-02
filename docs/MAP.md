@@ -21,6 +21,7 @@ The map lists only things that rarely change. It never copies a status, such as 
 | Inbox: https://github.com/hornof/random-quote/issues?q=is:open+is:issue+no:project | Ideas not yet ranked: open issues that aren't on the board. Grooming ranks them into the board's Backlog column, whose order is the ranking, top is next. See apb's `docs/product-guide.md`. | Grooming, and choosing the next round |
 | `docs/PRD.md` | What the product does and for whom, approved at gate 1. Mockup PNGs in `docs/mockups/` | From the PRD on |
 | `docs/TDD.md` | How it is built and tested: stack, test plan mapped to the PRD, and the work pieces. Approved at gate 2 | From the TDD on |
+| `docs/retro/`: [timing.md](retro/timing.md), [timeline.py](retro/timeline.py) | Where the time went in this apb test run, and the script that measures it from `.apb/events.jsonl` and GitHub | Retrospective |
 | `docs/MAP.md` | The map, in the repo. The map artifact is built from it. | Any time |
 | CI: https://github.com/hornof/random-quote/actions/workflows/ci.yml | Unit tests on every push; browser tests (quick set, or the full set with the `full-tests` label); speed and mutation checks with the full set. `.github/workflows/ci.yml` | Every PR, and every push to main |
 | Deploys: https://github.com/hornof/random-quote/actions/workflows/deploy.yml | Publishes `main` to the `gh-pages` branch, and each PR to `gh-pages/pr-preview/pr-<N>/`. `.github/workflows/deploy.yml` | Every PR, and every push to main |
