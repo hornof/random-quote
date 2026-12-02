@@ -1,4 +1,4 @@
-# PRD — random-quote   (status: DRAFT, revision 1)
+# PRD — random-quote   (status: DRAFT, revision 2)
 
 Source: [PRD input](https://github.com/hornof/random-quote/issues/1), answered 2026-12-01.
 Supporting files: [mockups](mockups/README.md)
@@ -39,11 +39,11 @@ Each requirement ends with the check that proves it.
 4. **Fast:** the page is small and needs no outside service to show a quote. *Check: every file the page loads, fonts included, totals under 50 KB as transferred; it makes no requests to other sites; Largest Contentful Paint is under 1.5 seconds in Lighthouse's default mobile run (simulated slow 4G).*
 5. **Keyboard and screen reader:** the button works from the keyboard, and a screen reader announces the new quote. *Check: Tab reaches the button, which shows a visible focus ring; Enter and Space both press it; the quote area is a polite live region; axe finds no violations.*
 6. **Link preview:** sharing the link shows the site's name and a one-line description. *Check: the page has Open Graph `og:title` and `og:description` tags, and a link pasted into a chat app shows them.*
-7. **Dark colors (nice-to-have; see open question 2):** when the device is set to dark mode, the page uses dark colors. *Check: with `prefers-color-scheme: dark`, the background is dark and all text keeps at least 4.5:1 contrast; the same holds in light mode.*
+7. **Dark colors:** when the device is set to dark mode, the page uses dark colors. *Check: with `prefers-color-scheme: dark`, the background is dark and all text keeps at least 4.5:1 contrast; the same holds in light mode.*
 
 ### The owner
-8. **One file holds the quotes:** the list is one plain data file in the repo, one entry per quote, each with the quote and its author and, if open question 1 is accepted as recommended, its source. *Check: adding an entry to the file and merging makes it show up on the live site; no other file needs to change.*
-9. **The list is checked:** CI fails a PR whose quotes file has an entry missing its quote or author (or its source, if sources are kept), or the same quote twice. *Check: a test PR with each of those mistakes fails CI.*
+8. **One file holds the quotes:** the list is one plain data file in the repo, one entry per quote, each with the quote, its author, and its source. *Check: adding an entry to the file and merging makes it show up on the live site; no other file needs to change.*
+9. **The list is checked:** CI fails a PR whose quotes file has an entry missing its quote, author or source, or the same quote twice. *Check: a test PR with each of those mistakes fails CI.*
 10. **About 20 quotes to start:** the first version ships with about 20 quotes. *Check: the file has 18 to 25 entries.*
 
 ## 6. Design and UX
@@ -55,7 +55,7 @@ Each requirement ends with the check that proves it.
 | Phone, dark mode | The same page in dark colors (open question 2) |
 | Desktop, light | The page on a wide screen: the quote centered, with a wider column |
 
-**Look:** one screen, nothing else on it. The quote is the biggest thing on the page, set in a readable serif, centered in a column no wider than about 32 characters per line on phones and 60 on wide screens. The author sits under it, smaller, after a dash. The button sits below the author. No header, no menu, no footer links other than a small link to the repo.
+**Look:** one screen, nothing else on it. The quote is the biggest thing on the page, set in the device's own serif font (no downloaded fonts), in a column no wider than about 32 characters per line on phones and 60 on wide screens. On phones the quote and author line up on the left; on wide screens they are centered. The author sits under it, smaller, after a dash. The button sits below the author. No header, no menu, no footer links other than a small link to the repo.
 
 **Motion:** the new quote fades in over about 200 ms. With "reduce motion" on, it just appears.
 
@@ -64,7 +64,7 @@ Each requirement ends with the check that proves it.
 **Things a user never sees:** there's no sign-in, no settings, no empty state, and no error page. The list always has quotes, because CI won't let an empty or broken file merge.
 
 ## 7. Content
-About 20 short inspiring quotes, each with its author, kept in one data file in the repo. Who picks them and how they're checked is open question 1.
+About 20 short inspiring quotes, each with its author and source, kept in one data file in the repo. Claude drafts the list from authors who died before 1930, using only quotes listed with a source on the author's Wikiquote page, and records that source next to each quote. The owner reviews the list in its PR and swaps any they don't like.
 
 ## 8. Hosting and sharing
 - **Address:** https://hornof.github.io/random-quote/, on GitHub Pages, served from this public repo. On 2026-12-01 `hornof.github.io` had no user site and no custom domain, so the project site will live at exactly that address.
@@ -80,7 +80,7 @@ About 20 short inspiring quotes, each with its author, kept in one data file in 
 - *A per-quote preview image:* waits because a plain text preview is enough for now. Medium: it needs an image for each quote, made at build time.
 
 ## 10. Risks and assumptions
-- **Misattributed quotes:** many quotes passed around online are pinned to the wrong person. Open question 1 suggests how to avoid it.
+- **Misattributed quotes:** many quotes passed around online are pinned to the wrong person. Using only sourced quotes, with the source recorded, avoids it (section 7).
 - **Quote rights:** short quotes with their author are generally fine to show. Sticking to authors whose work is old enough to be public domain removes the question.
 - **A reload can repeat the quote:** the "never twice in a row" rule applies to the button. A fresh page load is a new random pick, so it can match what the visitor saw last time. We assume that's fine.
 - **Pages update time:** we assume GitHub Pages publishes within 10 minutes of a merge, which is typical.
@@ -93,7 +93,10 @@ None. The PRD input lists none, and the one address question (whether `hornof.gi
 |---|---|
 | Where does it live? | GitHub Pages at https://hornof.github.io/random-quote/, public (PRD input; section 8) |
 | Where do the quotes come from? | A list of about 20 kept in the repo, not an outside service (PRD input; sections 7 and 9) |
+| Web fonts or the device's own? | The device's own fonts, so the page stays under 50 KB with no outside requests ([Decision 11](https://github.com/hornof/random-quote/pull/5#discussion_r4766082367); section 6, Look) |
+| Who picks the quotes, and how are they checked? | Claude drafts about 20 from authors who died before 1930, each with a source from the author's Wikiquote page; the owner reviews them in the PR (owner, in chat, 2026-12-01; section 7) |
+| Dark colors in this build? | Yes (owner, in chat, 2026-12-01; requirement 7) |
+| Quote centered or left on phones? | Left on phones, centered on wide screens, as the mockups draw it ([Decision 12](https://github.com/hornof/random-quote/pull/5#discussion_r4766082373); section 6, Look) |
 
 ## 13. Open questions
-1. **Who picks the quotes, and how are they checked?** Recommended: Claude drafts about 20 short quotes from authors who died before 1930. Each quote must be listed with a source on its author's Wikiquote page, and the file records that source next to it. You review the list in the PR and swap any you don't like. The alternative is to send your own list.
-2. **Include dark colors in this build?** Recommended: yes. It's a few lines of styling and it's already in the mockups, so it costs almost nothing now.
+None.
