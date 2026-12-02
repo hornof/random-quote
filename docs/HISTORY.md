@@ -19,3 +19,11 @@ What isn't: routine progress ("wrote tests, they pass"), anything the board or t
 - The PRD said the quote is centered, while the phone mockups lined it up on the left; it's left on phones and centered on wide screens, as drawn.
 - Many popular quotes are credited to the wrong person, so Claude drafts the list from authors who died before 1930, each with a recorded source, for the owner to review.
 - The load-time goal became under 1.5 s on Lighthouse's simulated slow 4G (not 1 s), an estimate the TDD can tighten once there's a page to measure.
+
+## 2026-12-01: TDD approved (gate 2)
+- [PR #7](https://github.com/hornof/random-quote/pull/7). A static page on GitHub Pages: one HTML file of about 10 KB with the quotes inlined, no framework, no server, $0.
+- GitHub Pages has no PR previews, so the site deploys from a `gh-pages` branch, with a preview folder per PR. The main deploy is set to leave those folders alone, or every merge would wipe them.
+- Review caught that the planned 300-character quote limit would push the button off a phone screen; it's 200, with a test at the limit.
+- Testing only the picker function would miss a page that always opens on the same quote, so 30 real page loads must show at least 2 quotes.
+- GitHub Pages' publish time isn't ours to control: the live check waits up to 30 minutes and only logs the time, instead of failing at 10.
+

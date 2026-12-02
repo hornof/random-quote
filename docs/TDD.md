@@ -1,4 +1,4 @@
-# TDD — random-quote   (status: DRAFT)
+# TDD — random-quote   (status: APPROVED 2026-12-01, by hornof, in [PR #7](https://github.com/hornof/random-quote/pull/7))
 
 Built from the [approved PRD](PRD.md) (revision 2). Requirement numbers below (R1–R10) are the PRD's section 5 numbers.
 
