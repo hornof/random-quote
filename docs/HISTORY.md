@@ -12,3 +12,10 @@ What isn't: routine progress ("wrote tests, they pass"), anything the board or t
 
 ## 2026-12-01: Setup
 - Repo and board created. PRD input: https://github.com/hornof/random-quote/issues/1
+
+## 2026-12-01: PRD approved (gate 1)
+- [PR #5](https://github.com/hornof/random-quote/pull/5). No technical uncertainties: `hornof.github.io` has no custom domain, so the address is exactly as asked.
+- The mockups drew two downloaded fonts, which would have broken the page's 50 KB limit on their own. The owner chose the device's own fonts instead.
+- The PRD said the quote is centered, while the phone mockups lined it up on the left; it's left on phones and centered on wide screens, as drawn.
+- Many popular quotes are credited to the wrong person, so Claude drafts the list from authors who died before 1930, each with a recorded source, for the owner to review.
+- The load-time goal became under 1.5 s on Lighthouse's simulated slow 4G (not 1 s), an estimate the TDD can tighten once there's a page to measure.
