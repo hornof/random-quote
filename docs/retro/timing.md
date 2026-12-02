@@ -8,7 +8,7 @@ Measured by [`timeline.py`](timeline.py) from `.apb/events.jsonl` (every turn, s
 
 Each phase ends at the exact merge time of the PR that closes it, except phase 5 (cards), which ends when the first builds started. Everything after the last merge is cut off, so reruns give the same numbers.
 - The buckets overlap. CI can run while a reviewer works, and the owner can be "up" while a builder runs. So rows don't add up to wall time.
-- "Owner's turn" runs from a turn that handed the owner the ball to the owner's next message or GitHub action.
+- "Owner's turn" runs from a turn that handed the owner the ball to the owner's next message or GitHub action. It is time the project waited on the owner, not time the owner spent working: it includes reading and deciding, and any time away from the screen. The overnight sleep is counted as 5 minutes.
 - About 7 hours of the owner sleeping, in phase 7, counts as 5 minutes, by the owner's choice.
 
 | Phase | Wall | Owner's turn | Orchestrator turns | Builders | Reviewers | CI |
@@ -37,7 +37,7 @@ Caveat: builders ran their long test suites as background commands. Those log al
 
 ## Where it went, in short
 
-- **The owner's turn is a third of the run** (81 of 244 minutes):
+- **About a third of the run was the project waiting on the owner** (81 of 244 minutes, with the overnight sleep counted as 5). It comes from the number of hand-offs, so the fix is fewer of them, not a faster owner:
   - every gate, decision and merge waits on the owner;
   - 11 PRs each needed a merge;
   - about 15 questions went to the owner: PRD and TDD decisions, review Decisions, three merge-without-CI calls and the stuck card.
