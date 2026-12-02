@@ -63,7 +63,8 @@ async function page(respond) {
 test('passes on a working page that already shows the commit, and says how long it took', async () => {
   const { url } = await page((req, res) => html(res, withTag(built, NEW)));
   const run = await smoke([url, NEW, ...FAST]);
-  expect(run.out).toMatch(/live after/i);
+  expect(run.out).toMatch(/already live at the first load/i);
+  expect(run.out).not.toMatch(/live after 0 s/i);
   expect(run.out).toMatch(/quote shows/i);
   expect(run.out).toMatch(/button changes/i);
   expect(run.out).toMatch(/no requests to other sites/i);
@@ -88,7 +89,7 @@ test('reports the time from the merge when given --merged-at', async () => {
   const mergedAt = new Date(Date.now() - 7 * 60 * 1000 - 5000).toISOString();
   const run = await smoke([url, NEW, ...FAST, '--merged-at', mergedAt]);
   expect(run.code, run.out).toBe(0);
-  expect(run.out).toMatch(/7 min \d+ s after the merge/);
+  expect(run.out).toMatch(/Already live at the first load: at most 7 min \d+ s after the merge/);
 });
 
 test('a page that is never updated fails after the wait, naming the version it saw', async () => {

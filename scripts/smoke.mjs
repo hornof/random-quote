@@ -105,6 +105,24 @@ export function formatDuration(ms) {
   return min > 0 ? `${min} min ${s} s` : `${s} s`;
 }
 
+// The log lines once the commit shows. When the first load already shows it (the usual case in CI,
+// where installing Chromium comes first), nothing was timed: the time since the merge is only an
+// upper bound on the time to go live, and the lines say so.
+export function liveLines({ tries, waitedMs, sinceMergeMs }) {
+  const lines = [];
+  const slow = sinceMergeMs !== null && sinceMergeMs > USUAL_MS;
+  if (tries === 1) {
+    lines.push(sinceMergeMs === null
+      ? 'Already live at the first load (time to go live not measured; pass --merged-at for an upper bound)'
+      : `Already live at the first load: at most ${formatDuration(sinceMergeMs)} after the merge`);
+    if (slow) lines.push(`Note: the check started more than the usual ${formatDuration(USUAL_MS)} after the merge (PRD section 10), so it can't tell whether the deploy was slower than usual. Not a failure (Decision 18).`);
+  } else {
+    lines.push(`Live after ${formatDuration(waitedMs)} (${tries} loads)${sinceMergeMs === null ? '' : `; ${formatDuration(sinceMergeMs)} after the merge`}`);
+    if (slow) lines.push(`Note: slower than the usual ${formatDuration(USUAL_MS)} (PRD section 10). Not a failure (Decision 18).`);
+  }
+  return lines;
+}
+
 // Reloads until fetchTag() returns `sha`, for up to waitMs. A failed fetch counts as "not yet".
 // Returns { live, tries, elapsedMs, lastTag, lastError }. Time comes from `now` and `sleep`, so the
 // tests can use a fake clock.
@@ -233,10 +251,7 @@ export async function main(argv, log = console.log) {
     log(`FAIL: build ${sha} never went live in ${formatDuration(result.elapsedMs)} (${result.tries} loads). Last seen: ${result.lastTag ? `build ${result.lastTag}` : 'no build tag'}${result.lastError ? `, last error: ${result.lastError}` : ''}${fromMerge}`);
     return 1;
   }
-  log(`Live after ${formatDuration(Date.now() - started)} (${result.tries} ${result.tries === 1 ? 'load' : 'loads'})${fromMerge}`);
-  if (mergedAt !== null && Date.now() - mergedAt > USUAL_MS) {
-    log(`Note: slower than the usual ${formatDuration(USUAL_MS)} (PRD section 10). Not a failure (Decision 18).`);
-  }
+  for (const line of liveLines({ tries: result.tries, waitedMs: Date.now() - started, sinceMergeMs: mergedAt === null ? null : Date.now() - mergedAt })) log(line);
 
   const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch({ timeout: BROWSER_LAUNCH_MS });

@@ -2,7 +2,7 @@
 // works", Decision 18). The browser part runs in tests/browser/smoke.spec.mjs.
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
-import { formatDuration, isOtherSite, parseArgs, readBuildTag, sameCommit, waitForBuild } from '../../scripts/smoke.mjs';
+import { formatDuration, isOtherSite, liveLines, parseArgs, readBuildTag, sameCommit, waitForBuild } from '../../scripts/smoke.mjs';
 
 const SHA = 'd37cbf8a1b2c3d4e5f60718293a4b5c6d7e8f901';
 const MINUTE = 60 * 1000;
@@ -123,6 +123,43 @@ describe('formatDuration', () => {
     [30 * MINUTE, '30 min 0 s'],
   ])('%i ms is %s', (ms, text) => {
     expect(formatDuration(ms)).toBe(text);
+  });
+});
+
+describe('liveLines (review Fix 1: live at the first load is an upper bound)', () => {
+  test('live at the first load: an upper bound from the merge, never "Live after 0 s"', () => {
+    const lines = liveLines({ tries: 1, waitedMs: 400, sinceMergeMs: 3 * MINUTE + 12_000 });
+    expect(lines).toEqual(['Already live at the first load: at most 3 min 12 s after the merge']);
+  });
+
+  test('live at the first load with no merge time says nothing was measured', () => {
+    const lines = liveLines({ tries: 1, waitedMs: 400, sinceMergeMs: null });
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/^Already live at the first load/);
+    expect(lines[0]).toMatch(/not measured/);
+  });
+
+  test('live at the first load past 10 minutes: the note does not claim the deploy was slow', () => {
+    const lines = liveLines({ tries: 1, waitedMs: 400, sinceMergeMs: 12 * MINUTE });
+    expect(lines[0]).toBe('Already live at the first load: at most 12 min 0 s after the merge');
+    expect(lines[1]).toMatch(/^Note: the check started more than the usual 10 min 0 s after the merge/);
+    expect(lines[1]).toMatch(/can't tell whether the deploy was slower/);
+    expect(lines[1]).not.toMatch(/^Note: slower than/);
+  });
+
+  test('live after waiting: the measured time, and the time from the merge', () => {
+    expect(liveLines({ tries: 5, waitedMs: 95_000, sinceMergeMs: 4 * MINUTE })).toEqual(['Live after 1 min 35 s (5 loads); 4 min 0 s after the merge']);
+    expect(liveLines({ tries: 2, waitedMs: 15_000, sinceMergeMs: null })).toEqual(['Live after 15 s (2 loads)']);
+  });
+
+  test('live after waiting past 10 minutes from the merge: slower than usual, not a failure', () => {
+    const lines = liveLines({ tries: 40, waitedMs: 11 * MINUTE, sinceMergeMs: 12 * MINUTE });
+    expect(lines[1]).toBe('Note: slower than the usual 10 min 0 s (PRD section 10). Not a failure (Decision 18).');
+  });
+
+  test('exactly 10 minutes is not past the usual time', () => {
+    expect(liveLines({ tries: 1, waitedMs: 0, sinceMergeMs: 10 * MINUTE })).toHaveLength(1);
+    expect(liveLines({ tries: 3, waitedMs: 0, sinceMergeMs: 10 * MINUTE })).toHaveLength(1);
   });
 });
 
