@@ -8,7 +8,7 @@ Measured by [`timeline.py`](timeline.py) from `.apb/events.jsonl` (every turn, s
 
 Each phase ends at the exact merge time of the PR that closes it, except phase 5 (cards), which ends when the first builds started. Everything after the last merge is cut off, so reruns give the same numbers.
 - The buckets overlap. CI can run while a reviewer works, and the owner can be "up" while a builder runs. So rows don't add up to wall time.
-- "Owner's turn" runs from a turn that handed the owner the ball to the owner's next message or GitHub action. It is time the project waited on the owner, not time the owner spent working: it includes reading and deciding, and any time away from the screen. The overnight sleep is counted as 5 minutes.
+- "Owner's turn" runs from a turn that handed the owner the ball to the owner's next message or the next automatic wake-up (usually the owner's merge or comment). It is time the project waited on the owner, not a measure of the owner's effort: it covers reading and deciding, and any time away from the screen.
 - About 7 hours of the owner sleeping, in phase 7, counts as 5 minutes, by the owner's choice.
 
 | Phase | Wall | Owner's turn | Orchestrator turns | Builders | Reviewers | CI |
