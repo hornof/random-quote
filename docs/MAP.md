@@ -20,6 +20,7 @@ The map lists only things that rarely change. It never copies a status, such as 
 | Coordination: https://github.com/hornof/random-quote/issues/2 | The thread between the human and the orchestrator for anything not about one card. Stays open; never a card on the board. | Every stage |
 | Inbox: https://github.com/hornof/random-quote/issues?q=is:open+is:issue+no:project | Ideas not yet ranked: open issues that aren't on the board. Grooming ranks them into the board's Backlog column, whose order is the ranking, top is next. See apb's `docs/product-guide.md`. | Grooming, and choosing the next round |
 | `docs/PRD.md` | What the product does and for whom, approved at gate 1. Mockup PNGs in `docs/mockups/` | From the PRD on |
+| `docs/TDD.md` | How it is built and tested: stack, test plan mapped to the PRD, and the work pieces. Approved at gate 2 | From the TDD on |
 | `docs/MAP.md` | The map, in the repo. The map artifact is built from it. | Any time |
 
 ## Claude artifacts
