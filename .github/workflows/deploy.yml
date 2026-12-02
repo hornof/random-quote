@@ -2,7 +2,8 @@
 # - A push to main publishes dist/ to the root of gh-pages. clean-exclude keeps the PR previews.
 # - A PR publishes dist/ to gh-pages/pr-preview/pr-<N>/ and comments the preview address;
 #   closing the PR removes it.
-# Every write to gh-pages shares one queue, so a preview and a main deploy never race.
+# Each target (main, or one PR's preview) has its own queue, so no waiting run is dropped. When two
+# targets push to gh-pages at once, the deploy action rebases and retries (force: false).
 name: Deploy
 
 on:
@@ -12,7 +13,7 @@ on:
     types: [opened, reopened, synchronize, closed]
 
 concurrency:
-  group: gh-pages
+  group: gh-pages-${{ github.event_name == 'push' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
   cancel-in-progress: false
 
 jobs:
@@ -55,6 +56,9 @@ jobs:
         if: github.event.action != 'closed'
       - run: npm run build
         if: github.event.action != 'closed'
+        env:
+          # The preview shows the PR's own head commit, not GitHub's test-merge commit.
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
       - uses: rossjrw/pr-preview-action@v1.8.2
         with:
           source-dir: dist

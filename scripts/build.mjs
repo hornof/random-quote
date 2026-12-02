@@ -4,9 +4,9 @@
 // when a deploy has gone live. Pieces 2 and 3 (docs/TDD.md) add the quote checks and inline the
 // quotes, CSS and script.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -29,7 +29,7 @@ export function parseArgs(argv) {
 function buildSha() {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
   try {
-    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, timeout: 10000 }).toString().trim();
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   } catch {
     return 'local';
   }
@@ -40,10 +40,12 @@ export function build({ out }) {
   const html = template.replace('__BUILD_SHA__', buildSha());
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'index.html'), html);
+  // GitHub Pages runs Jekyll unless this file exists, and Jekyll drops files starting with '_'.
+  writeFileSync(join(out, '.nojekyll'), '');
   return join(out, 'index.html');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const file = build(parseArgs(process.argv.slice(2)));
   console.log(`wrote ${file}`);
 }

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -17,6 +17,7 @@ describe('build', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
     expect(html).toContain('<meta name="build" content="abc123">');
     expect(html).not.toContain('__BUILD_SHA__');
+    expect(existsSync(join(out, '.nojekyll'))).toBe(true);
   });
 
   it('takes --quotes and --out paths, and rejects anything else', () => {

@@ -21,7 +21,7 @@ export default defineConfig({
   use: { baseURL: 'http://127.0.0.1:4173/' },
   projects,
   webServer: {
-    command: 'node scripts/serve.mjs dist 4173',
+    command: 'npm run build && node scripts/serve.mjs dist 4173',
     url: 'http://127.0.0.1:4173/',
     timeout: 30000,
     reuseExistingServer: !process.env.CI,

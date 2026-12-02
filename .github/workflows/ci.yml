@@ -123,8 +123,8 @@ jobs:
       - run: npm run build
       - run: npm run perf
 
-  # Mutation testing (docs/TDD.md: "Tests catch bugs"). Runs only when browsers-full runs, and only
-  # once the files it mutates exist (pieces 1 and 2).
+  # Mutation testing (docs/TDD.md: "Tests catch bugs"). Runs only when browsers-full runs. It mutates
+  # whichever of src/pick.js and scripts/validate-quotes.mjs exist (pieces 1 and 2 land separately).
   mutation:
     needs: [changes]
     if: needs.changes.outputs.code == 'true' && (github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'full-tests'))
@@ -138,5 +138,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Mutation tests
-        if: hashFiles('src/pick.js') != '' && hashFiles('scripts/validate-quotes.mjs') != ''
-        run: npm run mutate
+        if: hashFiles('src/pick.js') != '' || hashFiles('scripts/validate-quotes.mjs') != ''
+        run: |
+          files=""
+          for f in src/pick.js scripts/validate-quotes.mjs; do
+            if [ -f "$f" ]; then files="${files:+$files,}$f"; fi
+          done
+          echo "Mutating: $files"
+          npx stryker run --mutate "$files"
