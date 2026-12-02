@@ -1,6 +1,6 @@
-# PRD — random-quote   (status: DRAFT, revision 2)
+# PRD — random-quote   (status: APPROVED by hornof, 2026-12-01, revision 2)
 
-Source: [PRD input](https://github.com/hornof/random-quote/issues/1), answered 2026-12-01.
+Source: [PRD input](https://github.com/hornof/random-quote/issues/1), answered 2026-12-01; reviewed and approved in [PR #5](https://github.com/hornof/random-quote/pull/5), 2026-12-01.
 Supporting files: [mockups](mockups/README.md)
 
 ## 1. What & why
@@ -47,13 +47,13 @@ Each requirement ends with the check that proves it.
 10. **About 20 quotes to start:** the first version ships with about 20 quotes. *Check: the file has 18 to 25 entries.*
 
 ## 6. Design and UX
-**Mockups:** [clickable canvas](https://claude.ai/artifact/Ge85SEjtWnAw8bJik3FrUj) (a private Claude artifact); PNG screenshots go in [`mockups/`](mockups/README.md) once the PRD is approved. The quotes in them are examples.
+**Mockups:** [clickable canvas](https://claude.ai/artifact/Ge85SEjtWnAw8bJik3FrUj) (a private Claude artifact); PNG screenshots in [`mockups/`](mockups/README.md). The quotes in them are examples.
 
 | Screen | What it shows |
 |---|---|
-| Phone, light (clickable) | The whole page at 390 px: quote, author, the "Another quote" button (press it in Play), and the repo link |
-| Phone, dark mode | The same page in dark colors (open question 2) |
-| Desktop, light | The page on a wide screen: the quote centered, with a wider column |
+| [Phone, light](mockups/phone-light.png) (clickable on the canvas) | The whole page at 390 px: quote, author, the "Another quote" button (press it in Play), and the repo link |
+| [Phone, dark mode](mockups/phone-dark.png) | The same page in dark colors (open question 2) |
+| [Desktop, light](mockups/desktop-light.png) | The page on a wide screen: the quote centered, with a wider column |
 
 **Look:** one screen, nothing else on it. The quote is the biggest thing on the page, set in the device's own serif font (no downloaded fonts), in a column no wider than about 32 characters per line on phones and 60 on wide screens. On phones the quote and author line up on the left; on wide screens they are centered. The author sits under it, smaller, after a dash. The button sits below the author. No header, no menu, no footer links other than a small link to the repo.
 
