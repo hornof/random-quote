@@ -2,8 +2,14 @@
 # - A push to main publishes dist/ to the root of gh-pages. clean-exclude keeps the PR previews.
 # - A PR publishes dist/ to gh-pages/pr-preview/pr-<N>/ and comments the preview address;
 #   closing the PR removes it.
-# Each target (main, or one PR's preview) has its own queue, so no waiting run is dropped. When two
-# targets push to gh-pages at once, the deploy action rebases and retries (force: false).
+# - After a push to main, the smoke job waits for the new commit to go live and checks the live page
+#   (npm run smoke; docs/TDD.md, Test plan "Live site works", Decision 18).
+# Each target (main, or one PR's preview) has its own queue. GitHub keeps only the newest waiting run
+# in each queue, so a newer deploy replaces an older waiting one; the live site ends up the same,
+# since the newer one holds every change. When two targets push to gh-pages at once, the deploy
+# action rebases and retries (force: false). The queues
+# are set per job, not for the whole workflow, so a smoke test still waiting on one merge doesn't
+# hold up the next merge's deploy.
 name: Deploy
 
 on:
@@ -12,13 +18,14 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, closed]
 
-concurrency:
-  group: gh-pages-${{ github.event_name == 'push' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
-  cancel-in-progress: false
-
 jobs:
   main:
     if: github.event_name == 'push'
+    concurrency:
+      # On a PR event this job is skipped. Its group differs then, in case a skipped job still
+      # joins its queue and would replace a main deploy waiting there.
+      group: gh-pages-${{ github.event_name == 'push' && 'main' || 'main-skipped' }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -38,8 +45,44 @@ jobs:
           clean-exclude: pr-preview/
           force: false
 
+  # Live smoke test: waits up to 30 minutes for this commit to show on the live page, logs the time
+  # from the merge, then checks a quote shows, the button changes it, and no request goes to another
+  # site. A newer merge cancels an older smoke test still waiting: once the newer commit is
+  # published, the older one can never show, and the newer run checks the page instead.
+  smoke:
+    needs: [main]
+    if: github.event_name == 'push'
+    concurrency:
+      # Differs on PR events for the same reason as main's: this queue cancels, so a skipped job
+      # joining it could cancel a running smoke test.
+      group: smoke-${{ github.event_name == 'push' && 'main' || 'main-skipped' }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    # Past the script's own watchdog (the 30-minute wait plus 5), so its FAIL line still prints.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke test the live page
+        env:
+          SITE_URL: https://hornof.github.io/random-quote/
+          SHA: ${{ github.sha }}
+          # The push's head commit time: for a merge from GitHub's button, the time of the merge.
+          MERGED_AT: ${{ github.event.head_commit.timestamp }}
+        run: npm run smoke -- "$SITE_URL" "$SHA" --merged-at "$MERGED_AT"
+
   preview:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: gh-pages-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
