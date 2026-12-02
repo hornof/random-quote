@@ -41,7 +41,7 @@ function buildSha() {
 }
 
 // The quote list as JSON that is safe inside <script type="application/json">: every "<" is
-// written as <, so a quote holding "</script>" or "<!--" can't end the block early.
+// written as \u003c, so a quote holding "</script>" or "<!--" can't end the block early.
 export function quotesJson(list) {
   return JSON.stringify(list).replace(/</g, '\\u003c');
 }
