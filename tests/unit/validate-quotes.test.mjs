@@ -6,7 +6,9 @@ import { join } from 'node:path';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_PATH,
   MAX_TEXT,
+  main,
   SOURCE_PREFIX,
   normalize,
   validateFile,
@@ -99,6 +101,13 @@ describe('validateQuotes: each field', () => {
     expect(validateQuotes(list)).toEqual(['entry 2: text is 201 characters, over the limit of 200']);
   });
 
+  it('limits only the quote text to 200 characters, not the author or source', () => {
+    const list = good();
+    list[0].author = 'A'.repeat(MAX_TEXT + 50);
+    list[0].source = SOURCE_PREFIX + 'B'.repeat(MAX_TEXT + 50);
+    expect(validateQuotes(list)).toEqual([]);
+  });
+
   it('counts characters, not UTF-16 units, toward the 200 limit', () => {
     const list = good();
     list[0].text = '\u{1F600}'.repeat(MAX_TEXT);
@@ -112,6 +121,9 @@ describe('validateQuotes: each field', () => {
     'https://en.wikiquote.org/Benjamin_Franklin',
     'https://en.wikiquote.org/wiki/',
     'https://en.wikiquote.org/wiki/   ',
+    'https://en.wikiquote.org/wiki/ Benjamin_Franklin',
+    'https://en.wikiquote.org/wiki/Benjamin_Franklin ',
+    'https://en.wikiquote.org/wiki/Benjamin Franklin',
     ' https://en.wikiquote.org/wiki/Benjamin_Franklin',
     'see https://en.wikiquote.org/wiki/Benjamin_Franklin',
     'https://en.wikiquote.org.evil.example/wiki/X',
@@ -261,6 +273,44 @@ describe('validateFile and the command line', () => {
 
   it('validateFile passes a good file', () => {
     expect(validateFile(tempFile(JSON.stringify(good())))).toEqual([]);
+  });
+
+  function capture() {
+    const lines = { log: [], error: [] };
+    return { lines, out: { log: (s) => lines.log.push(s), error: (s) => lines.error.push(s) } };
+  }
+
+  it('main returns 0 on a good file and says how many quotes it checked', () => {
+    const file = tempFile(JSON.stringify(good()));
+    const { lines, out } = capture();
+    expect(main([file], out)).toBe(0);
+    expect(lines).toEqual({ log: [`${file}: 2 quotes OK`], error: [] });
+  });
+
+  it('main returns 1 on a bad file and prints each problem on its own line', () => {
+    const list = good();
+    list[0].text = '';
+    list[1].source = 'x';
+    const file = tempFile(JSON.stringify(list));
+    const { lines, out } = capture();
+    expect(main([file], out)).toBe(1);
+    expect(lines.log).toEqual([]);
+    expect(lines.error).toEqual([
+      `${file}: quotes file has problems:\n  - entry 1: text is blank\n  - entry 2: source must be a page under ${SOURCE_PREFIX}`,
+    ]);
+  });
+
+  it('main checks the repo quotes file when given no path', () => {
+    const { lines, out } = capture();
+    expect(main([], out)).toBe(0);
+    expect(DEFAULT_PATH.endsWith(join('quotes', 'quotes.json'))).toBe(true);
+    expect(lines.log).toEqual([`${DEFAULT_PATH}: ${JSON.parse(readFileSync(DEFAULT_PATH, 'utf8')).length} quotes OK`]);
+  });
+
+  it('main resolves a relative path', () => {
+    const { lines, out } = capture();
+    expect(main(['quotes/quotes.json'], out)).toBe(0);
+    expect(lines.log[0].startsWith(`${DEFAULT_PATH}: `)).toBe(true);
   });
 
   it('the script exits 0 on a good file and 1 on a bad one, listing the problems', () => {

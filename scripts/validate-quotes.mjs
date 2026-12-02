@@ -57,29 +57,48 @@ export function validateQuotes(list) {
   return errors;
 }
 
-export function validateFile(path) {
+// Reads and checks a quotes file. Returns the problems and, when it parsed, the list.
+export function checkFile(path) {
   let raw;
   try {
-    raw = readFileSync(path, 'utf8');
+    raw = String(readFileSync(path));
   } catch (err) {
-    return [`cannot read ${path}: ${err.message}`];
+    return { errors: [`cannot read ${path}: ${err.message}`] };
   }
   let list;
   try {
     list = JSON.parse(raw);
   } catch (err) {
-    return [`not valid JSON: ${err.message}`];
+    return { errors: [`not valid JSON: ${err.message}`] };
   }
-  return validateQuotes(list);
+  return { errors: validateQuotes(list), list };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const path = process.argv[2] ? resolve(process.argv[2]) : join(root, 'quotes', 'quotes.json');
-  const errors = validateFile(path);
+export function validateFile(path) {
+  return checkFile(path).errors;
+}
+
+export const DEFAULT_PATH = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'quotes', 'quotes.json');
+
+export function formatProblems(path, errors) {
+  return `${path}: quotes file has problems:\n${errors.map((e) => `  - ${e}`).join('\n')}`;
+}
+
+// The command line: checks the file named in args (or the repo's), prints the result, and returns
+// the exit code.
+export function main(args, out = console) {
+  const path = args.length > 0 ? resolve(args[0]) : DEFAULT_PATH;
+  const { errors, list } = checkFile(path);
   if (errors.length > 0) {
-    console.error(`${path}: quotes file has problems:\n${errors.map((e) => `  - ${e}`).join('\n')}`);
-    process.exit(1);
+    out.error(formatProblems(path, errors));
+    return 1;
   }
-  console.log(`${path}: ${JSON.parse(readFileSync(path, 'utf8')).length} quotes OK`);
+  out.log(`${path}: ${list.length} quotes OK`);
+  return 0;
+}
+
+// Stryker disable next-line all: this guard only runs when the file is started as a script, in a
+// child process Stryker can't see; the spawned-script tests in validate-quotes.test.mjs cover it.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  process.exit(main(process.argv.slice(2)));
 }

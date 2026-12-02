@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { validateFile } from './validate-quotes.mjs';
+import { formatProblems, validateFile } from './validate-quotes.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -43,7 +43,7 @@ export function build({ quotes, out }) {
   // A bad quotes file stops the build (R9). Piece 3 inlines the checked list into the page.
   const problems = validateFile(quotes);
   if (problems.length > 0) {
-    throw new Error(`${quotes}: quotes file has problems:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+    throw new Error(formatProblems(quotes, problems));
   }
   const template = readFileSync(join(root, 'src', 'index.html'), 'utf8');
   const html = template.replace('__BUILD_SHA__', buildSha());
