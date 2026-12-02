@@ -36,5 +36,5 @@ What isn't: routine progress ("wrote tests, they pass"), anything the board or t
 ## 2026-12-02: Live
 - Live at https://hornof.github.io/random-quote/: 20 sourced quotes, the "Another quote" button, dark mode, and LCP about 0.6–0.9 s.
 - The rollback trial worked: reverting the page took the live site back to "Coming soon" within about a minute, and reverting the revert brought it back.
-- The run took 244 minutes, counting the owner's overnight sleep as 5. About a third was the owner's turn. See [retro/timing.md](retro/timing.md).
+- The run took 244 minutes, counting the owner's overnight sleep as 5. About a third of it was the project waiting on the owner (gates, decisions and merges), not a measure of the owner's effort. See [retro/timing.md](retro/timing.md).
 
